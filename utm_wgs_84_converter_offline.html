@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Conversor UTM ↔ GEOGRAFICAS (Offline)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --azul-oscuro: #0b2748;
+      --azul-borde: #d0d7e2;
+      --fondo: #f5f7fb;
+    }
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--fondo);
+      color: var(--azul-oscuro);
+      display: flex;
+      min-height: 100vh;
+      justify-content: center;
+    }
+    .app {
+      max-width: 960px;
+      width: 100%;
+      padding: 1.5rem;
+      box-sizing: border-box;
+    }
+    header {
+      margin-bottom: 1rem;
+      padding: 0.9rem 1rem;
+      border-radius: 0.9rem;
+      background: var(--azul-oscuro);
+      color: #ffffff;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+    }
+    h1 {
+      margin: 0 0 0.25rem 0;
+      font-size: 1.5rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: #ffffff;
+    }
+    .subtitle {
+      font-size: 0.85rem;
+      opacity: 0.9;
+      color: #d4e0f5;
+    }
+    .card {
+      background: #ffffff;
+      border-radius: 0.75rem;
+      padding: 1rem 1.2rem;
+      margin-bottom: 1rem;
+      box-shadow: 0 8px 20px rgba(15, 33, 53, 0.08);
+      border: 1px solid var(--azul-borde);
+    }
+    .card-title {
+      font-size: 0.95rem;
+      font-weight: 600;
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--azul-oscuro);
+    }
+    .card-title span.icon {
+      font-size: 1.1rem;
+    }
+    label {
+      font-size: 0.85rem;
+      display: block;
+      margin-bottom: 0.25rem;
+      color: var(--azul-oscuro);
+    }
+    input, select, button, textarea {
+      font-family: inherit;
+      font-size: 0.9rem;
+      border-radius: 0.5rem;
+      border: 1px solid #c0ccdd;
+      padding: 0.4rem 0.6rem;
+      background: #ffffff;
+      color: var(--azul-oscuro);
+      box-sizing: border-box;
+    }
+    input:focus, select:focus, button:focus, textarea:focus {
+      outline: 2px solid #1757a8;
+      outline-offset: 1px;
+      border-color: #1757a8;
+    }
+    textarea {
+      resize: vertical;
+      min-height: 4rem;
+    }
+    .grid {
+      display: grid;
+      gap: 0.75rem;
+    }
+    .grid-3 {
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    }
+    .grid-2 {
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    }
+    .inline {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    button {
+      cursor: pointer;
+      border: none;
+      background: linear-gradient(135deg, var(--azul-oscuro), #154077);
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding-inline: 1.1rem;
+      height: 2.3rem;
+      color: #ffffff;
+    }
+    button:hover {
+      filter: brightness(1.05);
+    }
+    button:active {
+      transform: translateY(1px);
+      filter: brightness(0.97);
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      font-size: 0.7rem;
+      padding: 0.15rem 0.45rem;
+      border-radius: 999px;
+      border: 1px solid #c0ccdd;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      opacity: 0.85;
+      color: var(--azul-oscuro);
+      background: #f0f4fb;
+    }
+    .badge span.dot {
+      width: 0.35rem;
+      height: 0.35rem;
+      border-radius: 999px;
+      background: #2ecc71;
+    }
+    .muted {
+      font-size: 0.8rem;
+      opacity: 0.9;
+      color: #344767;
+    }
+    .error {
+      font-size: 0.8rem;
+      padding: 0.4rem 0.6rem;
+      border-radius: 0.4rem;
+      background: #ffebee;
+      border: 1px solid #ef9a9a;
+      color: #b71c1c;
+      margin-top: 0.4rem;
+      display: none;
+    }
+    .result-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+    .result-table th,
+    .result-table td {
+      border-bottom: 1px solid #dde2ec;
+      padding: 0.4rem 0.35rem;
+      text-align: left;
+      white-space: nowrap;
+    }
+    .result-table th {
+      font-weight: 600;
+      text-transform: uppercase;
+      font-size: 0.7rem;
+      letter-spacing: 0.09em;
+      opacity: 0.9;
+      color: var(--azul-oscuro);
+    }
+    .result-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+    .app-footer {
+      margin-top: 0.75rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--azul-borde);
+      font-size: 0.8rem;
+      text-align: center;
+      color: var(--azul-oscuro);
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>Conversor UTM ↔ GEOGRAFICAS</h1>
+      <div class="subtitle">Calculadora local de coordenadas UTM y geográficas (WGS84). Funciona 100% offline.</div>
+    </header>
+
+    <section class="card">
+      <div class="card-title">
+        <span class="icon">🧭</span>
+        Parámetros generales
+      </div>
+      <div class="grid grid-3">
+        <div>
+          <label for="zona">Zona UTM</label>
+          <input id="zona" type="number" min="1" max="60" value="16" />
+        </div>
+        <div>
+          <label for="hemisferio">Hemisferio</label>
+          <select id="hemisferio">
+            <option value="N">Norte</option>
+            <option value="S">Sur</option>
+          </select>
+        </div>
+        <div>
+          <label for="modo">Modo de conversión</label>
+          <select id="modo">
+            <option value="utm2geo">UTM → GEOGRAFICAS</option>
+            <option value="geo2utm">GEOGRAFICAS → UTM</option>
+          </select>
+        </div>
+      </div>
+      <div class="alert muted" style="margin-top:0.6rem; font-size:0.78rem;">
+        Elipsoide WGS84 (a = 6378137 m, f = 1/298.257223563). Modelo estándar de proyección UTM.
+      </div>
+    </section>
+
+    <section class="card" id="utm-panel">
+      <div class="card-title">
+        <span class="icon">📐</span>
+        Entrada UTM
+      </div>
+      <div class="grid grid-2">
+        <div>
+          <label for="este">Este (E) [m]</label>
+          <input id="este" type="number" step="0.01" />
+        </div>
+        <div>
+          <label for="norte">Norte (N) [m]</label>
+          <input id="norte" type="number" step="0.01" />
+        </div>
+      </div>
+      <p class="muted" style="margin-top:0.5rem; font-size:0.78rem;">
+        Introduzca coordenadas UTM completas, incluyendo la zona y el hemisferio seleccionados arriba.
+      </p>
+    </section>
+
+    <section class="card" id="geo-panel" style="display:none;">
+      <div class="card-title">
+        <span class="icon">🌐</span>
+        Entrada geográfica (WGS84)
+      </div>
+      <div class="grid grid-2">
+        <div>
+          <label>Latitud (grados, minutos, segundos)</label>
+          <div class="inline">
+            <select id="lat-hem">
+              <option value="N">N</option>
+              <option value="S">S</option>
+            </select>
+            <input id="lat-deg" type="number" min="0" max="90" placeholder="°" style="max-width:4.5rem" />
+            <input id="lat-min" type="number" min="0" max="59" placeholder="'" style="max-width:4.5rem" />
+            <input id="lat-sec" type="number" min="0" max="59.9999" step="0.01" placeholder="\"" style="max-width:5.5rem" />
+          </div>
+        </div>
+        <div>
+          <label>Longitud (grados, minutos, segundos)</label>
+          <div class="inline">
+            <select id="lon-hem">
+              <option value="W">W</option>
+              <option value="E">E</option>
+            </select>
+            <input id="lon-deg" type="number" min="0" max="180" placeholder="°" style="max-width:4.5rem" />
+            <input id="lon-min" type="number" min="0" max="59" placeholder="'" style="max-width:4.5rem" />
+            <input id="lon-sec" type="number" min="0" max="59.9999" step="0.01" placeholder="\"" style="max-width:5.5rem" />
+          </div>
+        </div>
+      </div>
+      <p class="muted" style="margin-top:0.5rem; font-size:0.78rem;">
+        Use N/S para latitud y E/W para longitud (por ejemplo, Golfo de México ≈ 19°N, 93°W).
+      </p>
+    </section>
+
+    <section class="card">
+      <div class="inline" style="margin-bottom:0.5rem;">
+        <button id="btn-convertir">Convertir</button>
+        <div class="badge"><span class="dot"></span><span>Sin conexión</span></div>
+      </div>
+      <div id="error" class="error"></div>
+      <table class="result-table" style="margin-top:0.6rem;">
+        <thead>
+          <tr>
+            <th>Magnitud</th>
+            <th>Valor</th>
+            <th>Notas</th>
+          </tr>
+        </thead>
+        <tbody id="result-body">
+          <tr>
+            <td>Latitud</td>
+            <td>–</td>
+            <td>WGS84 (grados, minutos, segundos)</td>
+          </tr>
+          <tr>
+            <td>Longitud</td>
+            <td>–</td>
+            <td>WGS84 (grados, minutos, segundos)</td>
+          </tr>
+          <tr>
+            <td>Este (E)</td>
+            <td>–</td>
+            <td>UTM [m]</td>
+          </tr>
+          <tr>
+            <td>Norte (N)</td>
+            <td>–</td>
+            <td>UTM [m]</td>
+          </tr>
+          <tr>
+            <td>Zona / Hemisferio</td>
+            <td>–</td>
+            <td>Zona UTM y hemisferio usados</td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="muted" style="margin-top:0.6rem; font-size:0.78rem;">
+        Conversión directa con elipsoide WGS84. Errores típicos de milímetros a centímetros frente a librerías geodésicas estándar.
+      </p>
+    </section>
+
+    <section class="card">
+      <div class="card-title">
+        <span class="icon">ℹ️</span>
+        Uso básico
+      </div>
+      <ul class="muted" style="font-size:0.8rem;">
+        <li>Guarde este archivo como <code>utm_wgs84.html</code> y ábralo con su navegador (doble clic). No requiere internet.</li>
+        <li>Para UTM → GEOGRAFICAS: seleccione zona y hemisferio, introduzca Este/Norte y pulse <strong>Convertir</strong>.</li>
+        <li>Para GEOGRAFICAS → UTM: seleccione el modo, introduzca latitud y longitud en grados, minutos y segundos, y pulse <strong>Convertir</strong>.</li>
+      </ul>
+    </section>
+
+    <footer class="app-footer">
+      Cap. Alt. Raul Alvareda | BPD Ebano
+    </footer>
+  </div>
+
+  <script>
+    // Parámetros del elipsoide WGS84
+    const a = 6378137.0;
+    const f = 1 / 298.257223563;
+    const k0 = 0.9996;
+    const e2 = 2 * f - f * f;           // primera excentricidad al cuadrado
+    const e4 = e2 * e2;
+    const e6 = e4 * e2;
+
+    function rad(deg) { return deg * Math.PI / 180; }
+    function deg(radv) { return radv * 180 / Math.PI; }
+
+    function decToDms(decDeg, isLat) {
+      const sign = decDeg >= 0 ? 1 : -1;
+      const abs = Math.abs(decDeg);
+      let d = Math.floor(abs);
+      let minFloat = (abs - d) * 60;
+      let m = Math.floor(minFloat);
+      let s = (minFloat - m) * 60;
+      s = Math.round(s * 10) / 10; // décima de segundo
+      if (s >= 60) {
+        s -= 60;
+        m += 1;
+      }
+      if (m >= 60) {
+        m -= 60;
+        d += 1;
+      }
+      const hemi = isLat ? (sign >= 0 ? 'N' : 'S') : (sign >= 0 ? 'E' : 'W');
+      return { d, m, s, hemi };
+    }
+
+    function formatDms(decDeg, isLat) {
+      const { d, m, s, hemi } = decToDms(decDeg, isLat);
+      const dStr = String(d).padStart(2, '0');
+      const mStr = String(m).padStart(2, '0');
+      const sStr = s.toFixed(1).padStart(4, '0');
+      return `${dStr}° ${mStr}' ${sStr}" ${hemi}`;
+    }
+
+    function setError(msg) {
+      const box = document.getElementById('error');
+      if (!msg) {
+        box.style.display = 'none';
+        box.textContent = '';
+      } else {
+        box.style.display = 'block';
+        box.textContent = msg;
+      }
+    }
+
+    function actualizarPaneles() {
+      const modo = document.getElementById('modo').value;
+      const utmPanel = document.getElementById('utm-panel');
+      const geoPanel = document.getElementById('geo-panel');
+      if (modo === 'utm2geo') {
+        utmPanel.style.display = '';
+        geoPanel.style.display = 'none';
+      } else {
+        utmPanel.style.display = 'none';
+        geoPanel.style.display = '';
+      }
+    }
+
+    // Conversión UTM -> lat/lon (WGS84)
+    function utmToLatLon(E, N, zona, hemisferio) {
+      const x = E - 500000.0; // falso este
+      let y = N;
+      if (hemisferio === 'S') {
+        y = N - 10000000.0; // falso norte
+      }
+
+      const lon0 = rad(-183 + 6 * zona); // meridiano central
+
+      const M = y / k0;
+      const mu = M / (a * (1 - e2/4 - 3*e4/64 - 5*e6/256));
+
+      const e1 = (1 - Math.sqrt(1 - e2)) / (1 + Math.sqrt(1 - e2));
+
+      const J1 = 3*e1/2 - 27*e1**3/32;
+      const J2 = 21*e1**2/16 - 55*e1**4/32;
+      const J3 = 151*e1**3/96;
+      const J4 = 1097*e1**4/512;
+
+      const fp = mu + J1*Math.sin(2*mu) + J2*Math.sin(4*mu) + J3*Math.sin(6*mu) + J4*Math.sin(8*mu);
+
+      const sinfp = Math.sin(fp);
+      const cosfp = Math.cos(fp);
+      const tanfp = Math.tan(fp);
+
+      const C1 = e2/(1-e2) * cosfp*cosfp;
+      const T1 = tanfp*tanfp;
+      const R1 = a*(1-e2)/Math.pow(1-e2*sinfp*sinfp, 1.5);
+      const N1 = a/Math.sqrt(1-e2*sinfp*sinfp);
+      const D = x/(N1*k0);
+
+      const Q1 = N1*tanfp/R1;
+      const Q2 = D*D/2;
+      const Q3 = (5 + 3*T1 + 10*C1 - 4*C1*C1 - 9*e2/(1-e2))*Math.pow(D,4)/24;
+      const Q4 = (61 + 90*T1 + 298*C1 + 45*T1*T1 - 252*e2/(1-e2) - 3*C1*C1)*Math.pow(D,6)/720;
+
+      const lat = fp - Q1*(Q2 - Q3 + Q4);
+
+      const Q5 = D;
+      const Q6 = (1 + 2*T1 + C1)*Math.pow(D,3)/6;
+      const Q7 = (5 - 2*C1 + 28*T1 - 3*C1*C1 + 8*e2/(1-e2) + 24*T1*T1)*Math.pow(D,5)/120;
+
+      const lon = lon0 + (Q5 - Q6 + Q7)/cosfp;
+
+      return { lat: deg(lat), lon: deg(lon) };
+    }
+
+    // Conversión lat/lon (WGS84) -> UTM (lat/lon en grados decimales)
+    function latLonToUtm(latDeg, lonDeg) {
+      const lat = rad(latDeg);
+      const lon = rad(lonDeg);
+
+      const zona = Math.floor((lonDeg + 180)/6) + 1;
+      const lon0 = rad(-183 + 6*zona);
+      const dlon = lon - lon0;
+
+      const sinlat = Math.sin(lat);
+      const coslat = Math.cos(lat);
+      const tanlat = Math.tan(lat);
+
+      const N1 = a/Math.sqrt(1 - e2*sinlat*sinlat);
+      const T1 = tanlat*tanlat;
+      const C1 = e2/(1-e2) * coslat*coslat;
+      const A1 = coslat * dlon;
+
+      const M = a*((1 - e2/4 - 3*e4/64 - 5*e6/256)*lat
+               - (3*e2/8 + 3*e4/32 + 45*e6/1024)*Math.sin(2*lat)
+               + (15*e4/256 + 45*e6/1024)*Math.sin(4*lat)
+               - (35*e6/3072)*Math.sin(6*lat));
+
+      const E = 500000 + k0*N1*(A1 + (1-T1+C1)*Math.pow(A1,3)/6
+                 + (5 - 18*T1 + T1*T1 + 72*C1 - 58*e2/(1-e2))*Math.pow(A1,5)/120);
+
+      let Nval = k0*(M + N1*tanlat*(A1*A1/2 + (5 - T1 + 9*C1 + 4*C1*C1)*Math.pow(A1,4)/24
+                        + (61 - 58*T1 + T1*T1 + 600*C1 - 330*e2/(1-e2))*Math.pow(A1,6)/720));
+
+      let hemisferio = 'N';
+      if (latDeg < 0) {
+        hemisferio = 'S';
+        Nval += 10000000.0;
+      }
+
+      return { E, N: Nval, zona, hemisferio };
+    }
+
+    function actualizarResultados(obj) {
+      const tbody = document.getElementById('result-body');
+      const filas = tbody.querySelectorAll('tr');
+      filas[0].children[1].textContent = (obj.lat !== undefined) ? formatDms(obj.lat, true) : '–';
+      filas[1].children[1].textContent = (obj.lon !== undefined) ? formatDms(obj.lon, false) : '–';
+      filas[2].children[1].textContent = (obj.E !== undefined) ? obj.E.toFixed(3) : '–';
+      filas[3].children[1].textContent = (obj.N !== undefined) ? obj.N.toFixed(3) : '–';
+      if (obj.zona !== undefined && obj.hemisferio) {
+        filas[4].children[1].textContent = `${obj.zona}${obj.hemisferio}`;
+      } else {
+        filas[4].children[1].textContent = '–';
+      }
+    }
+
+    function leerLatLonDms() {
+      const latHem = document.getElementById('lat-hem').value;
+      const lonHem = document.getElementById('lon-hem').value;
+
+      const latDeg = parseFloat(document.getElementById('lat-deg').value);
+      const latMin = parseFloat(document.getElementById('lat-min').value);
+      const latSec = parseFloat(document.getElementById('lat-sec').value);
+      const lonDeg = parseFloat(document.getElementById('lon-deg').value);
+      const lonMin = parseFloat(document.getElementById('lon-min').value);
+      const lonSec = parseFloat(document.getElementById('lon-sec').value);
+
+      if (!isFinite(latDeg) || !isFinite(latMin) || !isFinite(latSec) ||
+          !isFinite(lonDeg) || !isFinite(lonMin) || !isFinite(lonSec)) {
+        throw new Error('Complete grados, minutos y segundos de latitud y longitud.');
+      }
+
+      if (latDeg < 0 || latDeg > 90 || latMin < 0 || latMin >= 60 || latSec < 0 || latSec >= 60) {
+        throw new Error(`Latitud fuera de rango. Use 0–90° y 0–60'/0–60".`);
+      }
+      if (lonDeg < 0 || lonDeg > 180 || lonMin < 0 || lonMin >= 60 || lonSec < 0 || lonSec >= 60) {
+        throw new Error(`Longitud fuera de rango. Use 0–180° y 0–60'/0–60".`);
+      }
+
+      const latSign = latHem === 'N' ? 1 : -1;
+      const lonSign = lonHem === 'E' ? 1 : -1;
+
+      const latDec = latSign * (latDeg + latMin/60 + latSec/3600);
+      const lonDec = lonSign * (lonDeg + lonMin/60 + lonSec/3600);
+
+      return { lat: latDec, lon: lonDec };
+    }
+
+    function convertir() {
+      setError('');
+      const modo = document.getElementById('modo').value;
+      const zonaVal = document.getElementById('zona').value;
+      const hemisferio = document.getElementById('hemisferio').value;
+
+      try {
+        if (modo === 'utm2geo') {
+          const zona = parseInt(zonaVal, 10);
+          if (isNaN(zona) || zona < 1 || zona > 60) {
+            setError('Indique una zona UTM válida (1–60).');
+            return;
+          }
+
+          const E = parseFloat(document.getElementById('este').value);
+          const N = parseFloat(document.getElementById('norte').value);
+          if (!isFinite(E) || !isFinite(N)) {
+            setError('Introduzca valores numéricos válidos para Este y Norte.');
+            return;
+          }
+          const geo = utmToLatLon(E, N, zona, hemisferio);
+          actualizarResultados({ lat: geo.lat, lon: geo.lon, E, N, zona, hemisferio });
+        } else {
+          const geo = leerLatLonDms();
+          const utm = latLonToUtm(geo.lat, geo.lon);
+          actualizarResultados({ lat: geo.lat, lon: geo.lon, E: utm.E, N: utm.N, zona: utm.zona, hemisferio: utm.hemisferio });
+        }
+      } catch (e) {
+        setError('Error en la conversión: ' + e.message);
+      }
+    }
+
+    document.getElementById('modo').addEventListener('change', actualizarPaneles);
+    document.getElementById('btn-convertir').addEventListener('click', convertir);
+
+    actualizarPaneles();
+
+    // Pequeñas pruebas de comprobación (se registran solo en la consola del navegador)
+    function selfTest() {
+      try {
+        // Caso de prueba 1: lat/lon -> UTM -> lat/lon (cerca del ecuador)
+        const p1 = { lat: 0.0, lon: 3.0 };
+        const utm1 = latLonToUtm(p1.lat, p1.lon);
+        const geo1 = utmToLatLon(utm1.E, utm1.N, utm1.zona, utm1.hemisferio);
+        console.log('TEST1 origen', p1, 'recuperado', geo1);
+
+        // Caso de prueba 2: lat/lon -> UTM -> lat/lon (latitudes medias, hemisferio norte)
+        const p2 = { lat: 19.0, lon: -93.0 };
+        const utm2 = latLonToUtm(p2.lat, p2.lon);
+        const geo2 = utmToLatLon(utm2.E, utm2.N, utm2.zona, utm2.hemisferio);
+        console.log('TEST2 origen', p2, 'recuperado', geo2);
+      } catch (e) {
+        console.warn('SelfTest error:', e);
+      }
+    }
+    // selfTest(); // Descomentar si desea ver las pruebas en la consola
+  </script>
+</body>
+</html>

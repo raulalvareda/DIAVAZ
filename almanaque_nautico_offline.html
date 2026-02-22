@@ -1,0 +1,722 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Almanaque Náutico Local (Offline)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    body {
+      margin: 0;
+      padding: 0;
+      background: #f5f7fb;
+      color: #0b2748;
+      display: flex;
+      min-height: 100vh;
+      justify-content: center;
+    }
+    .app {
+      max-width: 960px;
+      width: 100%;
+      padding: 1.5rem;
+      box-sizing: border-box;
+    }
+    header {
+      margin-bottom: 1rem;
+      padding: 0.9rem 1rem;
+      border-radius: 0.9rem;
+      background: #0b2748;
+      color: #ffffff;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+    }
+    h1 {
+      margin: 0 0 0.25rem 0;
+      font-size: 1.5rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: #ffffff;
+    }
+    .subtitle {
+      font-size: 0.85rem;
+      opacity: 0.9;
+      color: #d4e0f5;
+    }
+    .card {
+      background: #ffffff;
+      border-radius: 0.75rem;
+      padding: 1rem 1.2rem;
+      margin-bottom: 1rem;
+      box-shadow: 0 8px 20px rgba(15, 33, 53, 0.08);
+      border: 1px solid #d0d7e2;
+    }
+    .card-title {
+      font-size: 0.95rem;
+      font-weight: 600;
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #0b2748;
+    }
+    .card-title span.icon {
+      font-size: 1.1rem;
+    }
+    label {
+      font-size: 0.85rem;
+      display: block;
+      margin-bottom: 0.25rem;
+      color: #0b2748;
+    }
+    input, select, button {
+      font-family: inherit;
+      font-size: 0.9rem;
+      border-radius: 0.5rem;
+      border: 1px solid #c0ccdd;
+      padding: 0.4rem 0.6rem;
+      background: #ffffff;
+      color: #0b2748;
+      box-sizing: border-box;
+    }
+    input:focus, select:focus, button:focus {
+      outline: 2px solid #1757a8;
+      outline-offset: 1px;
+      border-color: #1757a8;
+    }
+    .grid {
+      display: grid;
+      gap: 0.75rem;
+    }
+    .grid-3 {
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    }
+    .inline {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+    }
+    button {
+      cursor: pointer;
+      border: none;
+      background: linear-gradient(135deg, #0b2748, #154077);
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding-inline: 1.1rem;
+      height: 2.3rem;
+      color: #ffffff;
+    }
+    button:hover {
+      filter: brightness(1.05);
+    }
+    button:active {
+      transform: translateY(1px);
+      filter: brightness(0.97);
+    }
+    .result-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+    .result-table th,
+    .result-table td {
+      border-bottom: 1px solid #dde2ec;
+      padding: 0.4rem 0.35rem;
+      text-align: left;
+      white-space: nowrap;
+    }
+    .result-table th {
+      font-weight: 600;
+      text-transform: uppercase;
+      font-size: 0.7rem;
+      letter-spacing: 0.09em;
+      opacity: 0.9;
+      color: #0b2748;
+    }
+    .result-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      font-size: 0.7rem;
+      padding: 0.15rem 0.45rem;
+      border-radius: 999px;
+      border: 1px solid #c0ccdd;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      opacity: 0.85;
+      color: #0b2748;
+      background: #f0f4fb;
+    }
+    .badge span.dot {
+      width: 0.35rem;
+      height: 0.35rem;
+      border-radius: 999px;
+      background: #2ecc71;
+    }
+    .muted {
+      font-size: 0.8rem;
+      opacity: 0.85;
+      color: #344767;
+    }
+    .alert {
+      font-size: 0.8rem;
+      padding: 0.4rem 0.6rem;
+      border-radius: 0.4rem;
+      background: #fff8e1;
+      border: 1px solid #ffe082;
+      color: #8d6e19;
+      margin-top: 0.4rem;
+    }
+    .error {
+      font-size: 0.8rem;
+      padding: 0.4rem 0.6rem;
+      border-radius: 0.4rem;
+      background: #ffebee;
+      border: 1px solid #ef9a9a;
+      color: #b71c1c;
+      margin-top: 0.4rem;
+    }
+    .app-footer {
+      margin-top: 0.75rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid #d0d7e2;
+      font-size: 0.8rem;
+      text-align: center;
+      color: #0b2748;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    @media (max-width: 600px) {
+      .app {
+        padding: 1rem;
+      }
+      header {
+        padding: 0.75rem 0.9rem;
+      }
+      h1 {
+        font-size: 1.2rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>Almanaque Náutico Local</h1>
+      <div class="subtitle">Sol y 20 estrellas de navegación (modelo de alta precisión para el Sol, precesión J2000→fecha para las estrellas).</div>
+    </header>
+
+    <section class="card" id="input-card">
+      <div class="card-title">
+        <span class="icon">🧭</span>
+        Parámetros de cálculo (UTC)
+      </div>
+      <div class="grid grid-3">
+        <div>
+          <label for="date">Fecha (UTC)</label>
+          <input id="date" type="date" />
+        </div>
+        <div>
+          <label for="time">Hora (UTC)</label>
+          <input id="time" type="time" step="1" />
+        </div>
+        <div>
+          <label for="body">Cuerpo celeste</label>
+          <select id="body">
+            <option value="sun">☉ Sol</option>
+            <optgroup label="Estrellas de navegación (N y ecuatoriales)">
+              <option value="polaris">Polaris (α UMi)</option>
+              <option value="kochab">Kochab (β UMi)</option>
+              <option value="dubhe">Dubhe (α UMa)</option>
+              <option value="merak">Merak (β UMa)</option>
+              <option value="alioth">Alioth (ε UMa)</option>
+              <option value="capella">Capella (α Aur)</option>
+              <option value="aldebaran">Aldebarán (α Tau)</option>
+              <option value="betelgeuse">Betelgeuse (α Ori)</option>
+              <option value="rigel">Rigel (β Ori)</option>
+              <option value="procyon">Procyon (α CMi)</option>
+              <option value="sirius">Sirius (α CMa)</option>
+              <option value="pollux">Pólux (β Gem)</option>
+              <option value="regulus">Regulus (α Leo)</option>
+              <option value="spica">Spica (α Vir)</option>
+              <option value="arcturus">Arcturus (α Boo)</option>
+              <option value="vega">Vega (α Lyr)</option>
+              <option value="deneb">Deneb (α Cyg)</option>
+              <option value="altair">Altair (α Aql)</option>
+              <option value="antares">Antares (α Sco)</option>
+              <option value="fomalhaut">Fomalhaut (α PsA)</option>
+            </optgroup>
+          </select>
+        </div>
+      </div>
+      <div style="margin-top:0.8rem" class="inline">
+        <button id="compute-btn">Calcular</button>
+        <div class="badge"><span class="dot"></span><span>Sin conexión</span></div>
+      </div>
+      <div id="error" class="error" style="display:none"></div>
+      <div class="alert" style="margin-top:0.6rem">
+        Introduzca fecha y hora en <strong>UTC</strong>. El cálculo usa modelos astronómicos de alta precisión para el Sol y aplica precesión J2000→fecha a las estrellas (precisión muy adecuada para navegación astronómica en el hemisferio norte y Atlántico oeste).
+      </div>
+    </section>
+
+    <section class="card" id="results-card">
+      <div class="card-title">
+        <span class="icon">📐</span>
+        Resultados (coordenadas ecuatoriales y horario Greenwich)
+      </div>
+      <table class="result-table">
+        <thead>
+          <tr>
+            <th>Magnitud</th>
+            <th>Valor</th>
+            <th>Notas</th>
+          </tr>
+        </thead>
+        <tbody id="results-body">
+          <tr>
+            <td>GHA Aries</td>
+            <td>–</td>
+            <td>Greenwich Hour Angle del punto vernal</td>
+          </tr>
+          <tr>
+            <td>GHA cuerpo</td>
+            <td>–</td>
+            <td>Sol o estrella seleccionada</td>
+          </tr>
+          <tr>
+            <td>Dec cuerpo</td>
+            <td>–</td>
+            <td>Declinación (N/S)</td>
+          </tr>
+          <tr>
+            <td>RA cuerpo</td>
+            <td>–</td>
+            <td>Ascensión recta (h m s)</td>
+          </tr>
+          <tr>
+            <td>SHA estrella</td>
+            <td>–</td>
+            <td>Solo para estrellas (medido al W desde Aries)</td>
+          </tr>
+          <tr>
+            <td>JD (UTC)</td>
+            <td>–</td>
+            <td>Fecha juliana utilizada</td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="muted" style="margin-top:0.6rem">
+        GHA y SHA en grados/minutos de arco; declinación en grados/minutos con N/S; RA en tiempo sideral (horas, minutos, segundos).
+      </p>
+    </section>
+
+    <section class="card">
+      <div class="card-title">
+        <span class="icon">ℹ️</span>
+        Uso básico
+      </div>
+      <ul class="muted">
+        <li>Guarde este archivo como <code>almanaque_nautico.html</code> en su equipo y ábralo con el navegador (doble clic).</li>
+        <li>No necesita conexión a internet: todos los cálculos se realizan dentro del propio archivo.</li>
+        <li>Elija fecha y hora en UTC, seleccione el cuerpo celeste y pulse <strong>Calcular</strong>.</li>
+        <li>Las estrellas usan RA/Dec de catálogo (época J2000) trasladadas a la fecha de cálculo mediante precesión (modelo IAU 1976 / FK5).</li>
+      </ul>
+    </section>
+    <footer class="app-footer">
+      Cap. Alt. Raul Alvareda | BPD Ebano
+    </footer>
+  </div>
+
+  <script>
+    // ---------- Utilidades numéricas ----------
+    const DEG2RAD = Math.PI / 180;
+    const RAD2DEG = 180 / Math.PI;
+
+    function normalize360(angleDeg) {
+      let a = angleDeg % 360;
+      if (a < 0) a += 360;
+      return a;
+    }
+
+    function toJulianDate(year, month, day, hour, minute, second) {
+      const date = new Date(Date.UTC(year, month - 1, day, hour, minute, second || 0));
+      return date.getTime() / 86400000 + 2440587.5;
+    }
+
+    function gmstDegrees(JD) {
+      const T = (JD - 2451545.0) / 36525.0;
+      const theta = 280.46061837 + 360.98564736629 * (JD - 2451545.0)
+                  + 0.000387933 * T * T - (T * T * T) / 38710000.0;
+      return normalize360(theta);
+    }
+
+    function hmsToDeg(h, m, s) {
+      return 15 * (h + m / 60 + s / 3600);
+    }
+
+    function dmsToDeg(signDeg, m, s) {
+      const sign = signDeg < 0 ? -1 : 1;
+      const degAbs = Math.abs(signDeg) + m / 60 + (s || 0) / 3600;
+      return sign * degAbs;
+    }
+
+    function degToDMS(angleDeg) {
+      const sign = angleDeg < 0 ? -1 : 1;
+      let a = Math.abs(angleDeg);
+      let d = Math.floor(a);
+      let minFloat = (a - d) * 60;
+      let m = Math.floor(minFloat);
+      let s = (minFloat - m) * 60;
+      return { sign, d, m, s };
+    }
+
+    function degToHMS(angleDeg) {
+      let totalHours = angleDeg / 15;
+      totalHours = ((totalHours % 24) + 24) % 24;
+      let h = Math.floor(totalHours);
+      let minFloat = (totalHours - h) * 60;
+      let m = Math.floor(minFloat);
+      let s = (minFloat - m) * 60;
+      return { h, m, s };
+    }
+
+    function formatDMS(dms, withNS) {
+      let { sign, d, m, s } = dms;
+      const totalMinutes = d * 60 + m + s / 60;
+      const roundedMinutes = Math.round(totalMinutes * 10) / 10;
+      const newD = Math.floor(roundedMinutes / 60);
+      const newM = roundedMinutes - newD * 60;
+      d = newD;
+      m = newM;
+
+      const dStr = String(d).padStart(2, "0");
+      const mStr = newM.toFixed(1).padStart(4, "0");
+
+      if (withNS) {
+        const hemi = sign >= 0 ? "N" : "S";
+        return `${dStr}° ${mStr}' ${hemi}`;
+      }
+      const signChar = sign < 0 ? "-" : "";
+      return `${signChar}${dStr}° ${mStr}'`;
+    }
+
+    function formatAngleGHA(angleDeg) {
+      const dms = degToDMS(angleDeg);
+      return formatDMS(dms, false);
+    }
+
+    function formatDec(angleDeg) {
+      const dms = degToDMS(angleDeg);
+      return formatDMS(dms, true);
+    }
+
+    function formatHMS(hms) {
+      let { h, m, s } = hms;
+      s = Math.round(s * 10) / 10;
+      if (s >= 60) {
+        s -= 60;
+        m += 1;
+      }
+      if (m >= 60) {
+        m -= 60;
+        h = (h + 1) % 24;
+      }
+      const hStr = String(h).padStart(2, "0");
+      const mStr = String(m).padStart(2, "0");
+      const sStr = s.toFixed(1).padStart(4, "0");
+      return `${hStr}h ${mStr}m ${sStr}s`;
+    }
+
+    // ---------- Estrellas: RA/Dec J2000 ----------
+    const STAR_DATA = {
+      polaris: {
+        name: "Polaris",
+        raDeg: hmsToDeg(2, 31, 49),
+        decDeg: dmsToDeg(89, 15, 51)
+      },
+      kochab: {
+        name: "Kochab",
+        raDeg: hmsToDeg(14, 50, 42),
+        decDeg: dmsToDeg(74, 9, 20)
+      },
+      dubhe: {
+        name: "Dubhe",
+        raDeg: hmsToDeg(11, 3, 43),
+        decDeg: dmsToDeg(61, 45, 3)
+      },
+      merak: {
+        name: "Merak",
+        raDeg: hmsToDeg(11, 1, 50),
+        decDeg: dmsToDeg(56, 23, 0)
+      },
+      alioth: {
+        name: "Alioth",
+        raDeg: hmsToDeg(12, 54, 1),
+        decDeg: dmsToDeg(55, 57, 35)
+      },
+      capella: {
+        name: "Capella",
+        raDeg: hmsToDeg(5, 16, 41),
+        decDeg: dmsToDeg(45, 59, 53)
+      },
+      aldebaran: {
+        name: "Aldebarán",
+        raDeg: hmsToDeg(4, 35, 55),
+        decDeg: dmsToDeg(16, 30, 33)
+      },
+      betelgeuse: {
+        name: "Betelgeuse",
+        raDeg: hmsToDeg(5, 55, 10),
+        decDeg: dmsToDeg(7, 24, 25)
+      },
+      rigel: {
+        name: "Rigel",
+        raDeg: hmsToDeg(5, 14, 32),
+        decDeg: dmsToDeg(-8, 12, 6)
+      },
+      procyon: {
+        name: "Procyon",
+        raDeg: hmsToDeg(7, 39, 18),
+        decDeg: dmsToDeg(5, 13, 30)
+      },
+      sirius: {
+        name: "Sirius",
+        raDeg: hmsToDeg(6, 45, 9),
+        decDeg: dmsToDeg(-16, 42, 58)
+      },
+      pollux: {
+        name: "Pólux",
+        raDeg: hmsToDeg(7, 45, 19),
+        decDeg: dmsToDeg(28, 1, 34)
+      },
+      regulus: {
+        name: "Regulus",
+        raDeg: hmsToDeg(10, 8, 22),
+        decDeg: dmsToDeg(11, 58, 2)
+      },
+      spica: {
+        name: "Spica",
+        raDeg: hmsToDeg(13, 25, 12),
+        decDeg: dmsToDeg(-11, 9, 41)
+      },
+      arcturus: {
+        name: "Arcturus",
+        raDeg: hmsToDeg(14, 15, 40),
+        decDeg: dmsToDeg(19, 10, 57)
+      },
+      vega: {
+        name: "Vega",
+        raDeg: hmsToDeg(18, 36, 56),
+        decDeg: dmsToDeg(38, 47, 1)
+      },
+      deneb: {
+        name: "Deneb",
+        raDeg: hmsToDeg(20, 41, 25),
+        decDeg: dmsToDeg(45, 16, 49)
+      },
+      altair: {
+        name: "Altair",
+        raDeg: hmsToDeg(19, 50, 47),
+        decDeg: dmsToDeg(8, 52, 6)
+      },
+      antares: {
+        name: "Antares",
+        raDeg: hmsToDeg(16, 29, 24),
+        decDeg: dmsToDeg(-26, 25, 55)
+      },
+      fomalhaut: {
+        name: "Fomalhaut",
+        raDeg: hmsToDeg(22, 57, 39),
+        decDeg: dmsToDeg(-29, 37, 20)
+      }
+    };
+
+    // ---------- Precesión J2000 -> fecha (IAU 1976, FK5 aprox.) ----------
+    function precessJ2000ToDate(raDeg, decDeg, JD) {
+      const T = (JD - 2451545.0) / 36525.0;
+      const T2 = T * T;
+      const T3 = T2 * T;
+
+      const zetaSec  = 2306.2181 * T + 0.30188 * T2 + 0.017998 * T3;
+      const zSec     = 2306.2181 * T + 1.09468 * T2 + 0.018203 * T3;
+      const thetaSec = 2004.3109 * T - 0.42665 * T2 - 0.041833 * T3;
+
+      const zeta  = (zetaSec  / 3600) * DEG2RAD;
+      const z     = (zSec     / 3600) * DEG2RAD;
+      const theta = (thetaSec / 3600) * DEG2RAD;
+
+      const alpha0 = raDeg * DEG2RAD;
+      const delta0 = decDeg * DEG2RAD;
+
+      const A = Math.cos(delta0) * Math.sin(alpha0 + zeta);
+      const B = Math.cos(theta) * Math.cos(delta0) * Math.cos(alpha0 + zeta) - Math.sin(theta) * Math.sin(delta0);
+      const C = Math.sin(theta) * Math.cos(delta0) * Math.cos(alpha0 + zeta) + Math.cos(theta) * Math.sin(delta0);
+
+      let alpha = Math.atan2(A, B) + z;
+      let delta = Math.asin(C);
+
+      let raOutDeg = alpha * RAD2DEG;
+      raOutDeg = normalize360(raOutDeg);
+      const decOutDeg = delta * RAD2DEG;
+
+      return { raDeg: raOutDeg, decDeg: decOutDeg };
+    }
+
+    // ---------- Sol: cálculo de RA/Dec y GHA ----------
+    function computeSunEquatorial(JD) {
+      const T = (JD - 2451545.0) / 36525.0;
+
+      let L0 = 280.46646 + 36000.76983 * T + 0.0003032 * T * T;
+      L0 = normalize360(L0);
+
+      let M = 357.52911 + 35999.05029 * T - 0.0001537 * T * T;
+      M = normalize360(M);
+      const Mrad = M * DEG2RAD;
+
+      const e = 0.016708634 - 0.000042037 * T - 0.0000001267 * T * T;
+
+      const C = (1.914602 - 0.004817 * T - 0.000014 * T * T) * Math.sin(Mrad)
+              + (0.019993 - 0.000101 * T) * Math.sin(2 * Mrad)
+              + 0.000289 * Math.sin(3 * Mrad);
+
+      const trueLong = L0 + C;
+      const Omega = 125.04 - 1934.136 * T;
+      const lambda = trueLong - 0.00569 - 0.00478 * Math.sin(Omega * DEG2RAD);
+
+      const eps0 = 23.439291 - 0.0130042 * T - 1.64e-7 * T * T + 5.04e-7 * T * T * T;
+      const eps = eps0 + 0.00256 * Math.cos(Omega * DEG2RAD);
+
+      const lambdaRad = lambda * DEG2RAD;
+      const epsRad = eps * DEG2RAD;
+
+      const alphaRad = Math.atan2(Math.cos(epsRad) * Math.sin(lambdaRad), Math.cos(lambdaRad));
+      let alphaDeg = alphaRad * RAD2DEG;
+      if (alphaDeg < 0) alphaDeg += 360;
+      const deltaRad = Math.asin(Math.sin(epsRad) * Math.sin(lambdaRad));
+      const deltaDeg = deltaRad * RAD2DEG;
+
+      return { raDeg: alphaDeg, decDeg: deltaDeg };
+    }
+
+    function computeForSun(JD, gmstDeg) {
+      const eq = computeSunEquatorial(JD);
+      const ghaAries = gmstDeg;
+      const ghaSun = normalize360(ghaAries - eq.raDeg);
+      return {
+        ghaAries,
+        ghaBody: ghaSun,
+        decBody: eq.decDeg,
+        raBody: eq.raDeg,
+        sha: null
+      };
+    }
+
+    function computeForStar(key, JD, gmstDeg) {
+      const star = STAR_DATA[key];
+      if (!star) return null;
+      const eq = precessJ2000ToDate(star.raDeg, star.decDeg, JD);
+      const ghaAries = gmstDeg;
+      const ghaStar = normalize360(ghaAries - eq.raDeg);
+      const sha = normalize360(360 - eq.raDeg);
+      return {
+        ghaAries,
+        ghaBody: ghaStar,
+        decBody: eq.decDeg,
+        raBody: eq.raDeg,
+        sha
+      };
+    }
+
+    // ---------- Interfaz ----------
+    const dateInput = document.getElementById("date");
+    const timeInput = document.getElementById("time");
+    const bodySelect = document.getElementById("body");
+    const computeBtn = document.getElementById("compute-btn");
+    const resultsBody = document.getElementById("results-body");
+    const errorBox = document.getElementById("error");
+
+    function setError(message) {
+      if (!message) {
+        errorBox.style.display = "none";
+        errorBox.textContent = "";
+      } else {
+        errorBox.style.display = "block";
+        errorBox.textContent = message;
+      }
+    }
+
+    function updateResultsDisplay(res, JD) {
+      const rows = resultsBody.querySelectorAll("tr");
+      if (!rows.length) return;
+
+      rows[0].children[1].textContent = formatAngleGHA(res.ghaAries);
+      rows[1].children[1].textContent = formatAngleGHA(res.ghaBody);
+      rows[2].children[1].textContent = formatDec(res.decBody);
+      rows[3].children[1].textContent = formatHMS(degToHMS(res.raBody));
+      if (res.sha != null) {
+        rows[4].children[1].textContent = formatAngleGHA(res.sha);
+      } else {
+        rows[4].children[1].textContent = "–";
+      }
+      rows[5].children[1].textContent = JD.toFixed(5);
+    }
+
+    function handleCompute() {
+      setError(null);
+      const dateVal = dateInput.value;
+      const timeVal = timeInput.value;
+      const bodyVal = bodySelect.value;
+
+      if (!dateVal || !timeVal) {
+        setError("Indique fecha y hora en UTC.");
+        return;
+      }
+
+      const [year, month, day] = dateVal.split("-").map(Number);
+      const [hourStr, minStr, secStr] = timeVal.split(":");
+      const hour = Number(hourStr || 0);
+      const minute = Number(minStr || 0);
+      const second = Number(secStr || 0);
+
+      const JD = toJulianDate(year, month, day, hour, minute, second);
+      const gmstDeg = gmstDegrees(JD);
+
+      let res;
+      if (bodyVal === "sun") {
+        res = computeForSun(JD, gmstDeg);
+      } else {
+        res = computeForStar(bodyVal, JD, gmstDeg);
+      }
+
+      if (!res) {
+        setError("No hay datos para el cuerpo seleccionado.");
+        return;
+      }
+
+      updateResultsDisplay(res, JD);
+    }
+
+    computeBtn.addEventListener("click", handleCompute);
+
+    (function initNow() {
+      const now = new Date();
+      const y = now.getUTCFullYear();
+      const m = String(now.getUTCMonth() + 1).padStart(2, "0");
+      const d = String(now.getUTCDate()).padStart(2, "0");
+      const hh = String(now.getUTCHours()).padStart(2, "0");
+      const mm = String(now.getUTCMinutes()).padStart(2, "0");
+      const ss = String(now.getUTCSeconds()).padStart(2, "0");
+      dateInput.value = `${y}-${m}-${d}`;
+      timeInput.value = `${hh}:${mm}:${ss}`;
+    })();
+  </script>
+</body>
+</html>

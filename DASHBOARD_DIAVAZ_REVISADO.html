@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reporte Meteorológico | DIAVAZ</title>
+
+    <!-- Fuentes y Estilos -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+
+    <!-- Librerías (CDN estables) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prop-types/15.8.1/prop-types.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/00libs/babel-standalone/7.23.5/babel.min.js"></script>
+    <!-- Fallback if cdnjs fails -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/recharts/2.10.3/Recharts.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        :root {
+            --navy-primary: #002D72;
+            --navy-dark: #001A4D;
+            --bg-color: #F4F7F9;
+            --border: #E1E8ED;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-color);
+            margin: 0;
+            padding: 0;
+            color: #1A1A1A;
+            overflow-x: hidden;
+        }
+
+        .loading-container {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            text-align: center;
+            background: white;
+        }
+
+        .dashboard-container {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        header {
+            background: var(--navy-primary);
+            color: white;
+            padding: 0.8rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .header-logo {
+            height: 40px;
+            width: auto;
+            background: white;
+            padding: 4px;
+            border-radius: 4px;
+        }
+
+        .header-title {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header-title h1 {
+            margin: 0;
+            font-size: 1.15rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .header-title small {
+            opacity: 0.85;
+            font-size: 0.7rem;
+        }
+
+        .actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        button {
+            padding: 7px 14px;
+            border-radius: 6px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: 0.2s;
+        }
+
+        button.primary {
+            background: white;
+            color: var(--navy-primary);
+            font-size: 0.85rem;
+        }
+
+        button.primary:hover {
+            background: #f0f0f0;
+        }
+
+        button.outline {
+            background: transparent;
+            border: 1px solid white;
+            color: white;
+            font-size: 0.85rem;
+        }
+
+        button.outline:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        main {
+            padding: 20px;
+            max-width: 1550px;
+            margin: 0 auto;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(600px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .card {
+            background: white;
+            padding: 18px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+        }
+
+        .card h3 {
+            margin-top: 0;
+            color: var(--navy-dark);
+            border-left: 4px solid var(--navy-primary);
+            padding-left: 10px;
+            margin-bottom: 12px;
+            font-size: 1.05rem;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+            margin-top: 10px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 1000px;
+        }
+
+        th {
+            background: var(--navy-primary);
+            color: white;
+            text-align: left;
+            padding: 10px;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+        }
+
+        td {
+            padding: 10px;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.8rem;
+        }
+
+        tr.status-green {
+            background: rgba(40, 167, 69, 0.08);
+        }
+
+        tr.status-yellow {
+            background: rgba(255, 193, 7, 0.08);
+        }
+
+        tr.status-red {
+            background: rgba(220, 53, 69, 0.08);
+        }
+
+        .spin {
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            from {
+                transform: rotate(0deg);
+            }
+
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .error-overlay {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 50px;
+            text-align: center;
+            color: #c53030;
+        }
+
+        @media print {
+            .actions {
+                display: none !important;
+            }
+
+            main {
+                padding: 0;
+            }
+
+            .card {
+                break-inside: avoid;
+                border: none;
+                box-shadow: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div id="root">
+        <div class="loading-container">
+            <h2 style="color: #002D72;">Actualizando Reporte Meteorológico</h2>
+            <p id="loading-status">Sincronizando con Google Sheets...</p>
+        </div>
+    </div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+        const { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } = Recharts;
+
+        const SHEET_ID = '1hMHu54TYnpmnrKNHaAcL1k9el5ujDLNk-Y7bl2Gj2ms';
+        const BASE_CSV_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv`;
+
+        const App = () => {
+            const [data, setData] = useState([]);
+            const [loading, setLoading] = useState(true);
+            const [error, setError] = useState(null);
+            const [lastUpdate, setLastUpdate] = useState("");
+
+            const fetchData = async () => {
+                setLoading(true);
+                setError(null);
+                const originalUrl = `${BASE_CSV_URL}&t=${Date.now()}`;
+                const proxies = [null, `https://api.allorigins.win/raw?url=`, `https://corsproxy.io/?`];
+
+                for (let i = 0; i < proxies.length; i++) {
+                    try {
+                        const targetUrl = proxies[i] ? `${proxies[i]}${encodeURIComponent(originalUrl)}` : originalUrl;
+                        const response = await fetch(targetUrl);
+                        if (response.ok) {
+                            const csvText = await response.text();
+                            Papa.parse(csvText, {
+                                header: true,
+                                dynamicTyping: true,
+                                skipEmptyLines: true,
+                                complete: (results) => {
+                                    const validRows = results.data.filter(r => r.FechaHora && String(r.FechaHora).trim() !== "");
+                                    if (validRows.length > 0) {
+                                        setData(validRows);
+                                        setLastUpdate(new Date().toLocaleString());
+                                        setLoading(false);
+                                        setTimeout(() => { if (window.lucide) lucide.createIcons(); }, 300);
+                                    }
+                                }
+                            });
+                            return;
+                        }
+                    } catch (e) { console.log("Salto de ruta..."); }
+                }
+                setError("Error de conexión. Verifique su internet.");
+                setLoading(false);
+            };
+
+            useEffect(() => { fetchData(); }, []);
+
+            const CustomChart = ({ title, dataKey, color, unit, gradientId }) => (
+                <div className="card">
+                    <h3>{title}</h3>
+                    <div style={{ width: '100%', height: 300 }}>
+                        <ResponsiveContainer>
+                            <AreaChart data={data} margin={{ top: 5, right: 30, left: 0, bottom: 0 }}>
+                                <defs>
+                                    <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
+                                        <stop offset="5%" stopColor={color} stopOpacity={0.35} />
+                                        <stop offset="95%" stopColor={color} stopOpacity={0.05} />
+                                    </linearGradient>
+                                </defs>
+                                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E1E8ED" />
+                                <XAxis dataKey="FechaHora" tick={{ fontSize: 9 }} interval={Math.floor(data.length / 8)} />
+                                <YAxis unit={unit} tick={{ fontSize: 9 }} />
+                                <Tooltip contentStyle={{ borderRadius: '8px', fontSize: '12px' }} />
+                                <Legend wrapperStyle={{ fontSize: '12px' }} />
+                                <Area type="monotone" dataKey={dataKey} stroke={color} fillOpacity={1} fill={`url(#${gradientId})`} strokeWidth={3} name={title} dot={{ r: 2 }} activeDot={{ r: 4 }} />
+                            </AreaChart>
+                        </ResponsiveContainer>
+                    </div>
+                </div>
+            );
+
+            if (error) return (
+                <div className="error-overlay">
+                    <h2>⚠️ No se pudo conectar</h2>
+                    <p>{error}</p>
+                    <button className="primary" style={{ marginTop: '20px', background: '#c53030', color: 'white' }} onClick={() => location.reload()}>Reintentar</button>
+                </div>
+            );
+
+            if (loading && data.length === 0) return (
+                <div className="loading-container">
+                    <h2 style={{ color: '#002D72' }}>Generando Reporte Meteorológico...</h2>
+                    <div className="spin" style={{ fontSize: '2rem', marginTop: '20px' }}>⚙️</div>
+                </div>
+            );
+
+            return (
+                <div className="dashboard-container">
+                    <header>
+                        <div className="header-left">
+                            <img src="Imagen1.png" alt="DIAVAZ" className="header-logo" onError={(e) => { e.target.src = 'https://via.placeholder.com/150?text=DIAVAZ'; e.target.style.background = '#eee'; }} />
+                            <div className="header-title">
+                                <h1>Reporte Meteorológico | DIAVAZ</h1>
+                                <small>Lat: 19.25, Long: -92.5 | Actualizado: {lastUpdate}</small>
+                            </div>
+                        </div>
+                        <div className="actions">
+                            <button className="outline" onClick={fetchData} disabled={loading}>
+                                <i data-lucide="refresh-cw" className={loading ? 'spin' : ''} style={{ width: 16, height: 16 }}></i> Actualizar
+                            </button>
+                            <button className="primary" onClick={() => window.print()}><i data-lucide="file-text" style={{ width: 16, height: 16 }}></i> Exportar PDF</button>
+                        </div>
+                    </header>
+                    <main>
+                        <div className="charts-grid">
+                            <CustomChart title="Viento (kts)" dataKey="Ws_33ft" color="#002D72" unit=" kts" gradientId="colorWs" />
+                            <CustomChart title="Rachas (kts)" dataKey="Wg_33ft" color="#dc3545" unit=" kts" gradientId="colorWg" />
+                            <CustomChart title="Olas (ft)" dataKey="Hs" color="#007bff" unit=" ft" gradientId="colorHs" />
+                            <CustomChart title="Hocnl" dataKey="Hocnl" color="#6c757d" unit="" gradientId="colorHoc" />
+                        </div>
+                        <div className="card">
+                            <h3>Pronóstico Meteorológico Detallado</h3>
+                            <div className="table-wrapper">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Fecha/Hora</th><th>Viento (kts)</th><th>Dir. Viento</th><th>Rachas (kts)</th>
+                                            <th>Oleaje (ft)</th><th>Swell (ft)</th><th>Periodo</th><th>Hocnl</th>
+                                            <th style={{ textAlign: 'center' }}>Estado</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {data.map((r, i) => (
+                                            <tr key={i} className={r.Estado === '🟢' ? 'status-green' : r.Estado === '🟡' ? 'status-yellow' : r.Estado === '🔴' ? 'status-red' : ''}>
+                                                <td>{r.FechaHora}</td><td>{r.Ws_33ft}</td><td>{r.Direccion_Viento}</td><td>{r.Wg_33ft}</td>
+                                                <td>{r.Hs}</td><td>{r.Swell}</td><td>{r.Periodo}</td><td>{r.Hocnl}</td>
+                                                <td style={{ textAlign: 'center', fontSize: '1.2rem' }}>{r.Estado}</td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </main>
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+
+</html>
